@@ -1,0 +1,208 @@
+---
+import "@fontsource/space-grotesk/400.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "../index.css";
+
+// Data
+import { projects } from "../data/projects";
+import { skills } from "../data/skills";
+
+// Components
+import Navigation from "../components/Navigation.astro";
+import Hero from "../components/Hero.astro";
+import Projects from "../components/Projects.astro";
+import Skills from "../components/Skills.astro";
+import About from "../components/About.astro";
+import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.astro";
+
+const NAV_ITEMS = [
+	{ id: "hero", label: "Home" },
+	{ id: "projects", label: "Projects" },
+	{ id: "skills", label: "Skills" },
+	{ id: "about", label: "About" },
+	{ id: "contact", label: "Contact" },
+];
+
+const projectCount = projects.length;
+const bucketCount = new Set(projects.map((project) => project.bucket)).size;
+const skillCount = skills.reduce((count, group) => count + group.items.length, 0);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Corey Burns — Full-Stack Developer</title>
+
+		<!-- Primary Meta Tags -->
+		<meta name="title" content="Corey Burns — Full-Stack Developer" />
+		<meta
+			name="description"
+			content="Corey Burns is a full-stack developer building technically solid and visually refined software. Specializing in Next.js, React, and TypeScript, with a background in systems and infrastructure."
+		/>
+		<meta name="author" content="Corey Burns" />
+		<meta
+			name="keywords"
+			content="Corey Burns, Portfolio, Full-Stack Developer, React, Node.js, GSAP, Web Development, Software Engineer"
+		/>
+		<meta name="robots" content="index, follow" />
+		<link rel="canonical" href="https://coreyburns.ca" />
+
+		<!-- Open Graph / Facebook -->
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://coreyburns.ca" />
+		<meta
+			property="og:title"
+			content="Corey Burns — Full-Stack Developer"
+		/>
+		<meta
+			property="og:description"
+			content="Corey Burns is a full-stack developer building technically solid and visually refined software. Specializing in Next.js, React, and TypeScript, with a background in systems and infrastructure."
+		/>
+		<meta
+			property="og:image"
+			content="https://coreyburns.ca/images/photo.jpg"
+		/>
+
+		<!-- Twitter -->
+		<meta property="twitter:card" content="summary_large_image" />
+		<meta property="twitter:url" content="https://coreyburns.ca" />
+		<meta
+			property="twitter:title"
+			content="Corey Burns — Full-Stack Developer"
+		/>
+		<meta
+			property="twitter:description"
+			content="Corey Burns is a full-stack developer building technically solid and visually refined software. Specializing in Next.js, React, and TypeScript, with a background in systems and infrastructure."
+		/>
+		<meta
+			property="twitter:image"
+			content="https://coreyburns.ca/images/photo.jpg"
+		/>
+
+		<!-- Favicon -->
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+		<!-- JSON-LD Structured Data -->
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "Person",
+				"name": "Corey Burns",
+				"url": "https://coreyburns.ca",
+				"jobTitle": "Full-Stack Developer",
+				"sameAs": ["https://github.com/corey-burns-dev"],
+				"description": "Full-stack developer building technically solid and visually refined software, specializing in Next.js, React, and TypeScript."
+			}
+		</script>
+	</head>
+	<body class="min-h-screen overflow-x-hidden bg-[#050505] text-white font-sans selection:bg-[#c8f53a] selection:text-black">
+		<div class="page-grain"></div>
+
+		<Navigation navItems={NAV_ITEMS} />
+
+		<main class="relative z-10 mx-auto max-w-[1600px]">
+			<Hero
+				navItems={NAV_ITEMS}
+				projects={projects}
+				projectCount={projectCount}
+				bucketCount={bucketCount}
+				skillCount={skillCount}
+			/>
+			<div>
+				<Projects projects={projects} />
+				<Skills skills={skills} />
+				<About />
+				<Contact />
+			</div>
+		</main>
+
+		<Footer />
+
+		<script>
+			const updateNav = (id) => {
+				const event = new CustomEvent("sectionChange", { detail: id });
+				window.dispatchEvent(event);
+			};
+
+			const scrollTo = (id) => {
+				const element = document.getElementById(`vdf-${id}`);
+				if (element) {
+					element.scrollIntoView({
+						behavior: "smooth",
+						block: "start",
+					});
+				}
+			};
+
+			const initRevealObserver = () => {
+				const revealItems = document.querySelectorAll(".vdf-reveal");
+				if (!("IntersectionObserver" in window)) {
+					revealItems.forEach((item) => item.classList.add("is-visible"));
+					return;
+				}
+
+				const observer = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (entry.isIntersecting) {
+								entry.target.classList.add("is-visible");
+								observer.unobserve(entry.target);
+							}
+						});
+					},
+					{ threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
+				);
+
+				revealItems.forEach((item) => observer.observe(item));
+			};
+
+			const initSectionObserver = () => {
+				const sections = document.querySelectorAll("[data-section]");
+				if (!("IntersectionObserver" in window)) {
+					updateNav("hero");
+					return;
+				}
+
+				const observer = new IntersectionObserver(
+					(entries) => {
+						const visible = entries
+							.filter((entry) => entry.isIntersecting)
+							.sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+						if (visible) {
+							updateNav(visible.target.getAttribute("data-section"));
+						}
+					},
+					{
+						threshold: [0.2, 0.4, 0.6],
+						rootMargin: "-35% 0px -45% 0px",
+					},
+				);
+
+				sections.forEach((section) => observer.observe(section));
+			};
+
+			document.addEventListener("click", (e) => {
+				if (!(e.target instanceof Element)) return;
+				const target = e.target.closest("[data-scroll-to]");
+				if (target) {
+					e.preventDefault();
+					const id = target.getAttribute("data-scroll-to");
+					scrollTo(id);
+				}
+			});
+
+			initRevealObserver();
+			initSectionObserver();
+			updateNav("hero");
+		</script>
+	</body>
+</html>

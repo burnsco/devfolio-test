@@ -1,0 +1,12 @@
+$ astro dev
+12:38:05 [types] Generated 0ms
+12:38:05 [content] Syncing content
+12:38:05 [content] Synced content
+12:38:05 [vite] Port 4321 is in use, trying another one...
+
+ astro  v5.18.0 ready in 245 ms
+
+┃ Local    http://localhost:4322/
+┃ Network  use --host to expose
+
+12:38:05 watching for file changes...

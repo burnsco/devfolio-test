@@ -1,0 +1,200 @@
+---
+import type { Project } from "../data/projects";
+
+interface Props {
+	projects: Project[];
+}
+
+const { projects } = Astro.props;
+
+const bucketMeta = {
+	Products: {
+		label: "Products",
+		description: "Application-driven work focused on product structure, user flow, and shipping polished interfaces.",
+	},
+	Commerce: {
+		label: "Commerce",
+		description: "Storefronts and commerce systems designed for higher density catalogs, conversion, and maintainable UX.",
+	},
+	Creative: {
+		label: "Creative",
+		description: "Experiments and immersive builds where visual systems, motion, and interaction carry more of the experience.",
+	},
+	Utilities: {
+		label: "Utilities",
+		description: "Smaller utility apps and tooling surfaces that solve focused problems cleanly and fast.",
+	},
+} as const;
+
+const groupedProjects = Object.entries(
+	projects.reduce<Record<string, Project[]>>((accumulator, project) => {
+		if (!accumulator[project.bucket]) {
+			accumulator[project.bucket] = [];
+		}
+		accumulator[project.bucket].push(project);
+		return accumulator;
+	}, {}),
+);
+---
+
+<section
+	id="vdf-projects"
+	data-section="projects"
+	class="px-4 py-16 sm:px-6 lg:px-10 lg:py-24 scroll-mt-28 relative"
+>
+	<div class="grid gap-12 xl:grid-cols-[0.8fr_1.4fr] items-start">
+		<div class="xl:sticky xl:top-32 bento-card p-8 sm:p-10 vdf-reveal">
+			<p class="text-xs font-semibold uppercase tracking-widest text-[#c8f53a]">
+				Project Archive
+			</p>
+			<h2 class="mt-4 text-5xl font-black uppercase tracking-tight text-white sm:text-6xl">
+				Projects
+			</h2>
+			<p class="mt-6 text-base leading-relaxed text-zinc-300">
+				A structured look at my recent work. Grouped by primary focus, from high-fidelity creative builds to robust full-stack applications and commerce systems.
+			</p>
+
+			<div class="mt-10 flex flex-col gap-3">
+				<button
+					type="button"
+					data-project-filter="all"
+					aria-pressed="true"
+					class="group flex items-center justify-between rounded-2xl border border-[#c8f53a]/30 bg-[#c8f53a]/10 px-5 py-4 text-left text-xs font-bold uppercase tracking-widest text-[#c8f53a] transition-all hover:bg-[#c8f53a]/20"
+				>
+					<span>All Work</span>
+					<span class="rounded-full bg-[#c8f53a]/20 px-3 py-1 text-[10px]">{String(projects.length).padStart(2, "0")}</span>
+				</button>
+				{groupedProjects.map(([bucket, items]) => (
+					<button
+						type="button"
+						data-project-filter={bucket}
+						aria-pressed="false"
+						class="group flex items-center justify-between rounded-2xl border border-white/5 bg-white/5 px-5 py-4 text-left text-xs font-semibold uppercase tracking-widest text-zinc-300 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white"
+					>
+						<span>{bucketMeta[bucket as keyof typeof bucketMeta].label}</span>
+						<span class="rounded-full bg-white/10 px-3 py-1 text-[10px] transition-colors group-hover:bg-white/20">{String(items.length).padStart(2, "0")}</span>
+					</button>
+				))}
+			</div>
+		</div>
+
+		<div class="space-y-16">
+			{groupedProjects.map(([bucket, items]) => (
+				<section data-project-group={bucket} class="space-y-8">
+					<div class="vdf-reveal">
+						<div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+							<div>
+								<p class="text-xs font-semibold uppercase tracking-widest text-[#c8f53a]">
+									{bucketMeta[bucket as keyof typeof bucketMeta].label}
+								</p>
+								<h3 class="mt-3 text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl max-w-xl">
+									{bucketMeta[bucket as keyof typeof bucketMeta].description}
+								</h3>
+							</div>
+						</div>
+					</div>
+
+					<div class="grid gap-6 md:grid-cols-2">
+						{items.map((project, i) => (
+							<article
+								class="bento-card flex h-full flex-col p-6 sm:p-8 vdf-reveal"
+								style={`--project-accent: ${project.color}; transition-delay: ${i * 100}ms`}
+							>
+								<div class="flex items-start justify-between gap-4">
+									<div>
+										<p class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+											{project.bucket} / {project.category}
+										</p>
+										<h4 
+											class="mt-3 text-2xl font-black uppercase tracking-tight transition-all duration-300 group-hover:drop-shadow-[0_0_15px_var(--project-accent)]"
+											style={`background: linear-gradient(to bottom right, #fff 30%, ${project.color}); -webkit-background-clip: text; -webkit-text-fill-color: transparent;`}
+										>
+											{project.title}
+										</h4>
+									</div>
+									<div class="w-10 h-10 rounded-full flex items-center justify-center bg-white/5 border border-white/10 text-[10px] font-bold text-white">
+										{project.id}
+									</div>
+								</div>
+
+								<p class="mt-6 flex-grow text-sm leading-relaxed text-zinc-300">
+									{project.description}
+								</p>
+
+								<div class="mt-8 flex flex-wrap gap-2">
+									{project.tech.map((item) => (
+										<span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-zinc-300">
+											{item}
+										</span>
+									))}
+								</div>
+
+								<div class="mt-8 flex flex-wrap gap-3 pt-6 border-t border-white/10">
+									<a
+										href={project.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="inline-flex rounded-full bg-white px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-black transition-all hover:bg-[#c8f53a] hover:scale-105"
+									>
+										Live Site
+									</a>
+									<a
+										href={project.repo}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="inline-flex rounded-full border border-white/20 bg-transparent px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-white transition-all hover:bg-white/10"
+									>
+										Repository
+									</a>
+								</div>
+							</article>
+						))}
+					</div>
+				</section>
+			))}
+		</div>
+	</div>
+</section>
+
+<script>
+	const filterButtons = document.querySelectorAll("[data-project-filter]");
+	const projectGroups = document.querySelectorAll("[data-project-group]");
+
+	filterButtons.forEach((button) => {
+		button.addEventListener("click", () => {
+			const nextFilter = button.getAttribute("data-project-filter");
+
+			filterButtons.forEach((candidate) => {
+				const active = candidate.getAttribute("data-project-filter") === nextFilter;
+				candidate.setAttribute("aria-pressed", String(active));
+				
+				if (active) {
+					candidate.className = "group flex items-center justify-between rounded-2xl border border-[#c8f53a]/30 bg-[#c8f53a]/10 px-5 py-4 text-left text-xs font-bold uppercase tracking-widest text-[#c8f53a] transition-all hover:bg-[#c8f53a]/20";
+					candidate.querySelector('span:last-child').className = "rounded-full bg-[#c8f53a]/20 px-3 py-1 text-[10px]";
+				} else {
+					candidate.className = "group flex items-center justify-between rounded-2xl border border-white/5 bg-white/5 px-5 py-4 text-left text-xs font-semibold uppercase tracking-widest text-zinc-300 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white";
+					candidate.querySelector('span:last-child').className = "rounded-full bg-white/10 px-3 py-1 text-[10px] transition-colors group-hover:bg-white/20";
+				}
+			});
+
+			projectGroups.forEach((group) => {
+				const matches = nextFilter === "all" || group.getAttribute("data-project-group") === nextFilter;
+				
+				if (matches) {
+					group.removeAttribute("hidden");
+					// Slight delay to allow display:block to apply before animating opacity
+					setTimeout(() => {
+						group.style.opacity = "1";
+						group.style.transform = "translateY(0)";
+					}, 10);
+				} else {
+					group.style.opacity = "0";
+					group.style.transform = "translateY(20px)";
+					setTimeout(() => {
+						group.setAttribute("hidden", "true");
+					}, 300);
+				}
+			});
+		});
+	});
+</script>
